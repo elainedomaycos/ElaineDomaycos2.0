@@ -1,0 +1,216 @@
+/* Floating Admin Toolbar (visible only when signed in as admin) */
+.admin-bar {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 75;
+  background: var(--ink);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  padding: 6px 10px 6px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 14px 32px rgba(17, 18, 24, 0.35);
+}
+
+.admin-badge {
+  font: 600 12px 'Pixelify Sans', sans-serif;
+  color: #8fa2ff;
+  letter-spacing: 0.04em;
+}
+
+.admin-bar-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.admin-bar-btn:hover {
+  background: var(--cobalt);
+}
+
+.admin-bar-btn.seed {
+  background: var(--cobalt);
+}
+
+.admin-bar-btn.logout {
+  background: rgba(224, 62, 62, 0.25);
+  color: #ffb8b8;
+}
+
+.admin-bar-btn.logout:hover {
+  background: #c93420;
+  color: #ffffff;
+}
+
+/* Inline Admin Action Buttons inside sections */
+.admin-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-add-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font: 700 12px 'Inter Tight', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(17, 18, 24, 0.14);
+}
+
+.admin-add-btn:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #ffffff;
+}
+
+.admin-card-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-mini-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 18, 24, 0.2);
+  background: var(--grey);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-mini-btn:hover {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+.admin-mini-btn.danger:hover {
+  background: #c93420;
+  color: #ffffff;
+}
+
+/* Admin Login & CRUD Modal */
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(17, 18, 24, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.admin-modal {
+  width: min(640px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 28px 64px rgba(17, 18, 24, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-modal-head {
+  background: var(--cobalt);
+  color: #ffffff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.admin-modal-head h2 {
+  font: 600 16px 'Pixelify Sans', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.admin-modal-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.admin-field input,
+.admin-field textarea,
+.admin-field select {
+  width: 100%;
+  border: 1.5px solid rgba(17, 18, 24, 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--grey);
+  color: var(--ink);
+}
+
+.admin-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-upload-label:hover {
+  background: var(--cobalt);
+}
+
+.admin-upload-label input {
+  display: none;
+}
+
+.admin-error {
+  color: #c93420;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}

@@ -1,0 +1,285 @@
+#loader {
+  will-change: opacity;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(circle at 50% 40%, #2440d8, #101f8f);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+
+#loader .stage {
+  position: relative;
+  width: min(540px, 72vw);
+  aspect-ratio: 7 / 5;
+  perspective: 1400px;
+  transform-origin: 50% 19%;
+  will-change: transform;
+  transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+#loader.zoom .stage {
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.75, 0.5);
+}
+
+#loader .back,
+#loader .pocket,
+#loader .flap,
+#loader .thr,
+#loader .sheet {
+  position: absolute;
+}
+
+#loader .stage .back,
+#loader .pocket,
+#loader .flap {
+  transition: opacity 0.5s;
+}
+
+#loader .stage .back {
+  inset: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: #bfc1c7;
+  box-shadow: 0 40px 80px #00072f80;
+}
+
+#loader .pocket {
+  inset: 0;
+  border-radius: 4px;
+  background: linear-gradient(165deg, #ececea, #d6d7d9);
+  z-index: 2;
+  clip-path: polygon(0 12%, 50% 31%, 100% 12%, 100% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 6%;
+  text-align: center;
+}
+
+#loader .pocket b {
+  font: 400 clamp(26px, 5.4vw, 44px) / 1 'Instrument Serif', serif;
+  color: var(--ink);
+}
+
+#loader .pocket span {
+  margin-top: 8px;
+  font-size: clamp(10px, 2.4vw, 13px);
+  color: #555a6b;
+}
+
+#loader .flap {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  z-index: 3;
+  background: linear-gradient(#e4e4e3, #d3d4d7);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 60% 100%, 40% 100%, 0 62%);
+  transform-origin: top;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), z-index 0s 0.22s, opacity 0.5s;
+}
+
+#loader .thr {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  overflow: visible;
+  transition: opacity 0.35s;
+}
+
+#loader .wrap {
+  fill: none;
+  stroke: #1b2a8c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+#loader .sheet {
+  left: 6%;
+  right: 6%;
+  top: 8%;
+  height: 84%;
+  z-index: 1;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 0 24px #0002;
+}
+
+#loader .prop {
+  position: absolute;
+  transform: rotate(var(--r));
+  box-shadow: 0 12px 24px #00072f55;
+  font: 600 clamp(14px, 3.4vw, 22px) / 1.15 'Caveat', cursive;
+  color: #1b2a8c;
+  transition: opacity 0.5s;
+  animation: envDrop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes envDrop {
+  from {
+    opacity: 0;
+    translate: 0 -24px;
+    scale: 1.06;
+  }
+}
+
+#loader.zoom .prop,
+#loader.zoom .clip {
+  opacity: 0;
+}
+
+#loader .paper {
+  left: -17%;
+  top: -17%;
+  width: 52%;
+  height: 64%;
+  --r: -11deg;
+  padding: 5% 6%;
+  background: repeating-linear-gradient(#fff 0 21px, #cbd3f5 21px 22px);
+}
+
+#loader .photo {
+  right: -11%;
+  top: -20%;
+  width: 31%;
+  --r: 9deg;
+  padding: 8px 8px 4px;
+  background: #fff;
+  text-align: center;
+  animation-delay: 0.05s;
+}
+
+#loader .photo i {
+  display: block;
+  aspect-ratio: 1;
+  background-color: #c9cbd2;
+  background-size: cover;
+  background-position: center top;
+}
+
+#loader .sticky {
+  left: -13%;
+  bottom: -13%;
+  width: 29%;
+  aspect-ratio: 1;
+  --r: -7deg;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10px;
+  background: #afc0ff;
+  animation-delay: 0.1s;
+}
+
+#loader .card {
+  right: -12%;
+  bottom: -17%;
+  padding: 14px 22px;
+  --r: 6deg;
+  z-index: 5;
+  background: #fff;
+  animation-delay: 0.15s;
+}
+
+#loader .year {
+  left: -6%;
+  top: 22%;
+  --r: -12deg;
+  z-index: 5;
+  padding: 8px 20px;
+  border-radius: 50%;
+  background: #fff;
+  font: 600 clamp(16px, 3.6vw, 24px) 'Pixelify Sans', sans-serif;
+  animation-delay: 0.2s;
+}
+
+#loader .tape {
+  position: absolute;
+  top: -9px;
+  left: 35%;
+  width: 30%;
+  height: 18px;
+  background: #d9dbe1cc;
+  transform: rotate(-3deg);
+}
+
+#loader .clip {
+  position: absolute;
+  right: 5%;
+  top: 4%;
+  width: 30px;
+  z-index: 5;
+  rotate: 12deg;
+  transition: opacity 0.5s;
+}
+
+#loader.open .wrap {
+  stroke-dashoffset: 1;
+}
+
+#loader.flipped .flap {
+  transform: rotateX(178deg);
+  z-index: 0;
+}
+
+#loader.flipped .thr {
+  opacity: 0;
+}
+
+#loader.zoom .back,
+#loader.zoom .prop,
+#loader.zoom .sheet {
+  box-shadow: none;
+}
+
+#loader .bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: #fff;
+  transform-origin: left;
+  animation: envLoad 2.1s linear forwards;
+}
+
+@keyframes envLoad {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+#loader.done {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.4s ease-out, visibility 0s 0.4s !important;
+}
+
+#loader .skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  background: none;
+  border: 0;
+  color: #fff;
+  opacity: 0.75;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#loader .skip:hover {
+  opacity: 1;
+}
