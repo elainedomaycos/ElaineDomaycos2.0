@@ -48,6 +48,7 @@ export interface PortfolioStateValue {
   saveProfile: (nextProfile: typeof PORTFOLIO_DATA.profile) => Promise<void>;
   upsertProject: (project: ProjectCardItem) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
+  reorderProjects: (draggedId: string, targetId: string) => Promise<void>;
   upsertMilestone: (
     year: string,
     achievement: MilestoneAchievement,
@@ -284,11 +285,33 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [folderFan, skillLogos, socials]
   );
 
+  const persistProjectOrder = useCallback(async (ordered: ProjectCardItem[]) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const rows = ordered.map((item, idx) => ({
+      id: item.id,
+      title: item.title,
+      subtitle: item.subtitle,
+      category: item.category,
+      year: item.year,
+      tools: item.tools,
+      description: item.description,
+      highlights: item.highlights ?? [],
+      image: item.image ?? null,
+      screenshots: item.screenshots ?? [],
+      live_url: item.liveUrl ?? null,
+      github_url: item.githubUrl ?? null,
+      sort_order: idx,
+    }));
+    const { error } = await supabase.from('projects').upsert(rows);
+    if (error) throw new Error(error.message);
+  }, []);
+
   const upsertProject = useCallback(
     async (project: ProjectCardItem) => {
       if (!supabase) throw new Error('Supabase is not configured.');
       const existingIdx = projects.findIndex((p) => p.id === project.id);
-      const sortOrder = existingIdx >= 0 ? existingIdx : projects.length;
+      const isNew = existingIdx < 0;
+      const sortOrder = isNew ? 0 : existingIdx;
 
       const { error } = await supabase.from('projects').upsert({
         id: project.id,
@@ -307,13 +330,17 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       });
       if (error) throw new Error(error.message);
 
-      setProjects((prev) =>
-        existingIdx >= 0
-          ? prev.map((p) => (p.id === project.id ? project : p))
-          : [...prev, project]
-      );
+      const nextProjects = isNew
+        ? [project, ...projects]
+        : projects.map((p) => (p.id === project.id ? project : p));
+
+      setProjects(nextProjects);
+
+      if (isNew && projects.length > 0) {
+        await persistProjectOrder(nextProjects);
+      }
     },
-    [projects]
+    [persistProjectOrder, projects]
   );
 
   const deleteProject = useCallback(async (id: string) => {
@@ -322,6 +349,29 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(error.message);
     setProjects((prev) => prev.filter((p) => p.id !== id));
   }, []);
+
+  const reorderProjects = useCallback(
+    async (draggedId: string, targetId: string) => {
+      if (draggedId === targetId) return;
+      const fromIdx = projects.findIndex((p) => p.id === draggedId);
+      const toIdx = projects.findIndex((p) => p.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      const previous = projects;
+      const next = [...projects];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+
+      setProjects(next);
+      try {
+        await persistProjectOrder(next);
+      } catch (err) {
+        setProjects(previous);
+        throw err;
+      }
+    },
+    [persistProjectOrder, projects]
+  );
 
   const upsertMilestone = useCallback(
     async (year: string, achievement: MilestoneAchievement, previousText?: string) => {
@@ -438,6 +488,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         saveProfile,
         upsertProject,
         deleteProject,
+        reorderProjects,
         upsertMilestone,
         deleteMilestone,
         upsertCertificate,

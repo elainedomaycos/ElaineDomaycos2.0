@@ -50,6 +50,11 @@ create table if not exists public.certificates (
   created_at timestamptz not null default now()
 );
 
+-- Grant schema & table permissions for Supabase anon/authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select on public.portfolio_state, public.projects, public.milestones, public.certificates to anon, authenticated;
+grant insert, update, delete on public.portfolio_state, public.projects, public.milestones, public.certificates to authenticated;
+
 -- Enable Row-Level Security
 alter table public.portfolio_state enable row level security;
 alter table public.projects enable row level security;
@@ -57,24 +62,35 @@ alter table public.milestones enable row level security;
 alter table public.certificates enable row level security;
 
 -- Public read access for everyone
+drop policy if exists "Public read portfolio_state" on public.portfolio_state;
 create policy "Public read portfolio_state" on public.portfolio_state for select using (true);
+
+drop policy if exists "Public read projects" on public.projects;
 create policy "Public read projects" on public.projects for select using (true);
+
+drop policy if exists "Public read milestones" on public.milestones;
 create policy "Public read milestones" on public.milestones for select using (true);
+
+drop policy if exists "Public read certificates" on public.certificates;
 create policy "Public read certificates" on public.certificates for select using (true);
 
 -- Admin-only write access (Elaine's email)
+drop policy if exists "Admin write portfolio_state" on public.portfolio_state;
 create policy "Admin write portfolio_state" on public.portfolio_state
   for all using (auth.jwt() ->> 'email' = 'edomaycos@gmail.com')
   with check (auth.jwt() ->> 'email' = 'edomaycos@gmail.com');
 
+drop policy if exists "Admin write projects" on public.projects;
 create policy "Admin write projects" on public.projects
   for all using (auth.jwt() ->> 'email' = 'edomaycos@gmail.com')
   with check (auth.jwt() ->> 'email' = 'edomaycos@gmail.com');
 
+drop policy if exists "Admin write milestones" on public.milestones;
 create policy "Admin write milestones" on public.milestones
   for all using (auth.jwt() ->> 'email' = 'edomaycos@gmail.com')
   with check (auth.jwt() ->> 'email' = 'edomaycos@gmail.com');
 
+drop policy if exists "Admin write certificates" on public.certificates;
 create policy "Admin write certificates" on public.certificates
   for all using (auth.jwt() ->> 'email' = 'edomaycos@gmail.com')
   with check (auth.jwt() ->> 'email' = 'edomaycos@gmail.com');
@@ -84,10 +100,12 @@ insert into storage.buckets (id, name, public)
 values ('portfolio-media', 'portfolio-media', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Public read portfolio-media" on storage.objects;
 create policy "Public read portfolio-media"
   on storage.objects for select
   using (bucket_id = 'portfolio-media');
 
+drop policy if exists "Admin upload portfolio-media" on storage.objects;
 create policy "Admin upload portfolio-media"
   on storage.objects for insert
   with check (
@@ -95,6 +113,7 @@ create policy "Admin upload portfolio-media"
     and auth.jwt() ->> 'email' = 'edomaycos@gmail.com'
   );
 
+drop policy if exists "Admin update portfolio-media" on storage.objects;
 create policy "Admin update portfolio-media"
   on storage.objects for update
   using (
@@ -102,6 +121,7 @@ create policy "Admin update portfolio-media"
     and auth.jwt() ->> 'email' = 'edomaycos@gmail.com'
   );
 
+drop policy if exists "Admin delete portfolio-media" on storage.objects;
 create policy "Admin delete portfolio-media"
   on storage.objects for delete
   using (

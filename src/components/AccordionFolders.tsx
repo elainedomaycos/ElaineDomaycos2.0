@@ -29,6 +29,9 @@ export function AccordionFolders({
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectCardItem | null>(null);
+  const draggedProjectIdRef = useRef<string | null>(null);
+  const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
+  const [dragOverProjectId, setDragOverProjectId] = useState<string | null>(null);
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateItem | null>(null);
   const [experienceFilter, setExperienceFilter] = useState<ExperienceCategory>('All');
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
@@ -53,6 +56,7 @@ export function AccordionFolders({
     skillLogos,
     isAdmin,
     deleteProject,
+    reorderProjects,
     deleteMilestone,
     deleteCertificate,
   } = usePortfolio();
@@ -140,6 +144,18 @@ export function AccordionFolders({
   const filteredProjects = projects.filter(
     (p) => projectFilter === 'All' || p.category === projectFilter
   );
+
+  const handleReorderProjects = async (draggedId: string, targetId: string) => {
+    try {
+      await reorderProjects(draggedId, targetId);
+    } catch (err) {
+      window.alert(
+        err instanceof Error
+          ? `Could not save project order: ${err.message}`
+          : 'Could not save project order.'
+      );
+    }
+  };
 
   const toggle = (key: SectionKey) => {
     onToggle(key);
@@ -390,12 +406,70 @@ export function AccordionFolders({
               </div>
 
               <div className="proj-grid">
-                {filteredProjects.map((proj) => (
-                  <div key={proj.id}>
-                    <button
-                      type="button"
+                {filteredProjects.map((proj, idx) => (
+                  <div
+                    key={proj.id}
+                    className={`proj-card-wrap ${isAdmin ? 'is-admin' : ''} ${
+                      draggedProjectId === proj.id ? 'is-dragging' : ''
+                    } ${
+                      dragOverProjectId === proj.id && draggedProjectId !== proj.id
+                        ? 'is-drag-over'
+                        : ''
+                    }`}
+                    draggable={isAdmin}
+                    onDragStart={(e) => {
+                      if (!isAdmin) return;
+                      draggedProjectIdRef.current = proj.id;
+                      setDraggedProjectId(proj.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', proj.id);
+                    }}
+                    onDragOver={(e) => {
+                      const activeId = draggedProjectIdRef.current;
+                      if (!isAdmin || !activeId || activeId === proj.id) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverProjectId !== proj.id) {
+                        setDragOverProjectId(proj.id);
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (
+                        dragOverProjectId === proj.id &&
+                        !e.currentTarget.contains(e.relatedTarget as Node)
+                      ) {
+                        setDragOverProjectId(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      if (!isAdmin) return;
+                      e.preventDefault();
+                      const sourceId =
+                        draggedProjectIdRef.current || e.dataTransfer.getData('text/plain');
+                      draggedProjectIdRef.current = null;
+                      setDraggedProjectId(null);
+                      setDragOverProjectId(null);
+                      if (sourceId && sourceId !== proj.id) {
+                        void handleReorderProjects(sourceId, proj.id);
+                      }
+                    }}
+                    onDragEnd={() => {
+                      draggedProjectIdRef.current = null;
+                      setDraggedProjectId(null);
+                      setDragOverProjectId(null);
+                    }}
+                  >
+                    <div
+                      role="button"
+                      tabIndex={0}
                       className="proj-card"
                       onClick={() => setSelectedProject(proj)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedProject(proj);
+                        }
+                      }}
                       aria-label={`View ${proj.title} details`}
                     >
                       <span className="proj-handle corner tl" aria-hidden="true" />
@@ -412,7 +486,12 @@ export function AccordionFolders({
                           {proj.category} · {proj.year}
                         </span>
                         {proj.image ? (
-                          <img src={proj.image} alt={proj.title} className="proj-card-bg" />
+                          <img
+                            src={proj.image}
+                            alt={proj.title}
+                            className="proj-card-bg"
+                            draggable={false}
+                          />
                         ) : (
                           <div className="proj-card-wireframe" aria-hidden="true">
                             <span className="wf-bar" />
@@ -439,10 +518,34 @@ export function AccordionFolders({
                           </span>
                         </div>
                       </div>
-                    </button>
+                    </div>
 
                     {isAdmin && (
                       <div className="admin-card-tools">
+                        <button
+                          type="button"
+                          className="admin-mini-btn admin-move-btn"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            void handleReorderProjects(proj.id, filteredProjects[idx - 1].id)
+                          }
+                          aria-label={`Move ${proj.title} earlier`}
+                          title="Move left / earlier"
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-mini-btn admin-move-btn"
+                          disabled={idx === filteredProjects.length - 1}
+                          onClick={() =>
+                            void handleReorderProjects(proj.id, filteredProjects[idx + 1].id)
+                          }
+                          aria-label={`Move ${proj.title} later`}
+                          title="Move right / later"
+                        >
+                          →
+                        </button>
                         <button
                           type="button"
                           className="admin-mini-btn"

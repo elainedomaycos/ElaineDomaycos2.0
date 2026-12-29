@@ -345,26 +345,40 @@ function EntityEditorModal({
         </div>
 
         <div className="admin-modal-body">
+          <p className="admin-form-legend">
+            Fields marked <span className="admin-req">*</span> are required.
+          </p>
+
           {target.kind === 'profile' && (
             <>
               <label className="admin-field">
-                Greeting
-                <input value={greeting} onChange={(e) => setGreeting(e.target.value)} required />
+                <span className="admin-label-row">
+                  Greeting <span className="admin-opt">(Optional)</span>
+                </span>
+                <input value={greeting} onChange={(e) => setGreeting(e.target.value)} />
               </label>
               <label className="admin-field">
-                Name
+                <span className="admin-label-row">
+                  Name <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <input value={name} onChange={(e) => setName(e.target.value)} required />
               </label>
               <label className="admin-field">
-                Role
+                <span className="admin-label-row">
+                  Role <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <input value={role} onChange={(e) => setRole(e.target.value)} required />
               </label>
               <label className="admin-field">
-                About Bio
-                <textarea rows={4} value={aboutBio} onChange={(e) => setAboutBio(e.target.value)} required />
+                <span className="admin-label-row">
+                  About Bio <span className="admin-opt">(Optional)</span>
+                </span>
+                <textarea rows={4} value={aboutBio} onChange={(e) => setAboutBio(e.target.value)} />
               </label>
               <div className="admin-field">
-                ID Card Portrait Photo
+                <span className="admin-label-row">
+                  ID Card Portrait Photo <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : 'Upload Portrait'}
@@ -378,7 +392,9 @@ function EntityEditorModal({
                 </div>
               </div>
               <div className="admin-field">
-                CV PDF
+                <span className="admin-label-row">
+                  CV PDF <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : 'Upload CV PDF'}
@@ -397,15 +413,21 @@ function EntityEditorModal({
           {target.kind === 'project' && (
             <>
               <label className="admin-field">
-                Title
+                <span className="admin-label-row">
+                  Title <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <input value={pTitle} onChange={(e) => setPTitle(e.target.value)} required />
               </label>
               <label className="admin-field">
-                Subtitle
-                <input value={pSub} onChange={(e) => setPSub(e.target.value)} required />
+                <span className="admin-label-row">
+                  Subtitle <span className="admin-opt">(Optional)</span>
+                </span>
+                <input value={pSub} onChange={(e) => setPSub(e.target.value)} />
               </label>
               <label className="admin-field">
-                Category
+                <span className="admin-label-row">
+                  Category <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <select
                   value={pCat}
                   onChange={(e) => setPCat(e.target.value as Exclude<ProjectCategory, 'All'>)}
@@ -418,23 +440,33 @@ function EntityEditorModal({
                 </select>
               </label>
               <label className="admin-field">
-                Year
-                <input value={pYear} onChange={(e) => setPYear(e.target.value)} required />
+                <span className="admin-label-row">
+                  Year <span className="admin-opt">(Optional)</span>
+                </span>
+                <input value={pYear} onChange={(e) => setPYear(e.target.value)} placeholder="2026" />
               </label>
               <label className="admin-field">
-                Tools (comma-separated)
+                <span className="admin-label-row">
+                  Tools (comma-separated) <span className="admin-opt">(Optional)</span>
+                </span>
                 <input value={pTools} onChange={(e) => setPTools(e.target.value)} placeholder="Figma, React, TypeScript" />
               </label>
               <label className="admin-field">
-                Description
+                <span className="admin-label-row">
+                  Description <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <textarea rows={3} value={pDesc} onChange={(e) => setPDesc(e.target.value)} required />
               </label>
               <label className="admin-field">
-                Key Highlights (one per line)
+                <span className="admin-label-row">
+                  Key Highlights (one per line) <span className="admin-opt">(Optional)</span>
+                </span>
                 <textarea rows={3} value={pHighlights} onChange={(e) => setPHighlights(e.target.value)} />
               </label>
               <div className="admin-field">
-                Cover Image
+                <span className="admin-label-row">
+                  Cover Image <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : 'Upload Cover'}
@@ -448,7 +480,9 @@ function EntityEditorModal({
                 </div>
               </div>
               <div className="admin-field">
-                Modal Screenshots ({pShots.length})
+                <span className="admin-label-row">
+                  Modal Screenshots ({pShots.length}) <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : '+ Add Screenshot'}
@@ -474,11 +508,15 @@ function EntityEditorModal({
                 </div>
               </div>
               <label className="admin-field">
-                Live URL
+                <span className="admin-label-row">
+                  Live URL <span className="admin-opt">(Optional)</span>
+                </span>
                 <input value={pLive} onChange={(e) => setPLive(e.target.value)} placeholder="https://..." />
               </label>
               <label className="admin-field">
-                GitHub URL
+                <span className="admin-label-row">
+                  GitHub URL <span className="admin-opt">(Optional)</span>
+                </span>
                 <input value={pGit} onChange={(e) => setPGit(e.target.value)} placeholder="https://github.com/..." />
               </label>
             </>
@@ -487,7 +525,9 @@ function EntityEditorModal({
           {target.kind === 'milestone' && (
             <>
               <label className="admin-field">
-                Year
+                <span className="admin-label-row">
+                  Year <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <select value={mYear} onChange={(e) => setMYear(e.target.value)}>
                   {['1st Year', '2nd Year', '3rd Year', '4th Year'].map((y) => (
                     <option key={y} value={y}>{y}</option>
@@ -495,7 +535,9 @@ function EntityEditorModal({
                 </select>
               </label>
               <label className="admin-field">
-                Category
+                <span className="admin-label-row">
+                  Category <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <select
                   value={mCat}
                   onChange={(e) => setMCat(e.target.value as Exclude<ExperienceCategory, 'All'>)}
@@ -508,11 +550,15 @@ function EntityEditorModal({
                 </select>
               </label>
               <label className="admin-field">
-                Achievement Text
+                <span className="admin-label-row">
+                  Achievement Text <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <textarea rows={3} value={mText} onChange={(e) => setMText(e.target.value)} required />
               </label>
               <div className="admin-field">
-                Photo
+                <span className="admin-label-row">
+                  Photo <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : 'Upload Photo'}
@@ -531,19 +577,27 @@ function EntityEditorModal({
           {target.kind === 'certificate' && (
             <>
               <label className="admin-field">
-                Certificate Title
+                <span className="admin-label-row">
+                  Certificate Title <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <input value={cTitle} onChange={(e) => setCTitle(e.target.value)} required />
               </label>
               <label className="admin-field">
-                Issuer
+                <span className="admin-label-row">
+                  Issuer <span className="admin-req" aria-hidden="true">*</span>
+                </span>
                 <input value={cIssuer} onChange={(e) => setCIssuer(e.target.value)} required />
               </label>
               <label className="admin-field">
-                Year
-                <input value={cYear} onChange={(e) => setCYear(e.target.value)} required />
+                <span className="admin-label-row">
+                  Year <span className="admin-opt">(Optional)</span>
+                </span>
+                <input value={cYear} onChange={(e) => setCYear(e.target.value)} placeholder="2026" />
               </label>
               <div className="admin-field">
-                Certificate Image (Portrait or Landscape)
+                <span className="admin-label-row">
+                  Certificate Image (Portrait or Landscape) <span className="admin-opt">(Optional)</span>
+                </span>
                 <div className="admin-upload-row">
                   <label className="admin-upload-label">
                     {uploading ? 'Uploading...' : 'Upload Certificate'}
