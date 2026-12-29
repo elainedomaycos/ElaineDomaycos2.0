@@ -24,7 +24,15 @@ export interface FanFolder {
   pics: FolderPic[];
 }
 
-export type ProjectCategory = 'All' | 'UI/UX' | 'Web / App' | 'Analytics' | 'Branding';
+export type ProjectCategory =
+  | 'All'
+  | 'UI/UX'
+  | 'Web Design'
+  | 'Web Development'
+  | 'App Development'
+  | 'Desktop Application'
+  | 'Mobile Application'
+  | 'Analytics';
 
 export interface ProjectCardItem {
   id: string;
@@ -266,7 +274,16 @@ export const PORTFOLIO_DATA = {
     },
   ] as FanFolder[],
 
-  projectCategories: ['All', 'UI/UX', 'Web / App', 'Analytics', 'Branding'] as ProjectCategory[],
+  projectCategories: [
+    'All',
+    'UI/UX',
+    'Web Design',
+    'Web Development',
+    'App Development',
+    'Desktop Application',
+    'Mobile Application',
+    'Analytics',
+  ] as ProjectCategory[],
 
   projects: [
     {
@@ -289,7 +306,7 @@ export const PORTFOLIO_DATA = {
       id: 'proj-2',
       title: 'Project Two',
       subtitle: 'Interactive Web Application',
-      category: 'Web / App',
+      category: 'Web Development',
       year: '2025',
       tools: ['React', 'TypeScript', 'CSS'],
       description:

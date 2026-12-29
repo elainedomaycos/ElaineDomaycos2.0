@@ -11,6 +11,8 @@ import { SkillLogo } from './SkillLogo';
 
 export type SectionKey = 'about' | 'projects' | 'experience' | 'certificates' | 'contact';
 
+const PROJECTS_PER_PAGE = 4;
+
 interface AccordionFoldersProps {
   openKeys: SectionKey[];
   onToggle: (key: SectionKey) => void;
@@ -28,6 +30,7 @@ export function AccordionFolders({
   const [isPulledUp, setIsPulledUp] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('All');
+  const [projectPage, setProjectPage] = useState(1);
   const [selectedProject, setSelectedProject] = useState<ProjectCardItem | null>(null);
   const draggedProjectIdRef = useRef<string | null>(null);
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
@@ -143,6 +146,12 @@ export function AccordionFolders({
 
   const filteredProjects = projects.filter(
     (p) => projectFilter === 'All' || p.category === projectFilter
+  );
+  const totalProjectPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
+  const safeProjectPage = Math.min(projectPage, totalProjectPages);
+  const paginatedProjects = filteredProjects.slice(
+    (safeProjectPage - 1) * PROJECTS_PER_PAGE,
+    safeProjectPage * PROJECTS_PER_PAGE
   );
 
   const handleReorderProjects = async (draggedId: string, targetId: string) => {
@@ -398,15 +407,39 @@ export function AccordionFolders({
                     type="button"
                     className={`proj-filter-btn ${projectFilter === cat ? 'active' : ''}`}
                     aria-pressed={projectFilter === cat}
-                    onClick={() => setProjectFilter(cat)}
+                    onClick={() => {
+                      setProjectFilter(cat);
+                      setProjectPage(1);
+                    }}
                   >
                     {cat}
                   </button>
                 ))}
               </div>
 
-              <div className="proj-grid">
-                {filteredProjects.map((proj, idx) => (
+              <div className="proj-stage">
+                {filteredProjects.length > PROJECTS_PER_PAGE && (
+                  <button
+                    type="button"
+                    className="proj-page-arrow prev"
+                    disabled={safeProjectPage <= 1}
+                    onClick={() => setProjectPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous projects page"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                      <rect x="9" y="2" width="2" height="2" />
+                      <rect x="7" y="4" width="2" height="2" />
+                      <rect x="5" y="6" width="2" height="4" />
+                      <rect x="7" y="10" width="2" height="2" />
+                      <rect x="9" y="12" width="2" height="2" />
+                    </svg>
+                  </button>
+                )}
+
+                <div className="proj-grid">
+                {paginatedProjects.map((proj, idx) => {
+                  const filteredIdx = (safeProjectPage - 1) * PROJECTS_PER_PAGE + idx;
+                  return (
                   <div
                     key={proj.id}
                     className={`proj-card-wrap ${isAdmin ? 'is-admin' : ''} ${
@@ -525,9 +558,9 @@ export function AccordionFolders({
                         <button
                           type="button"
                           className="admin-mini-btn admin-move-btn"
-                          disabled={idx === 0}
+                          disabled={filteredIdx === 0}
                           onClick={() =>
-                            void handleReorderProjects(proj.id, filteredProjects[idx - 1].id)
+                            void handleReorderProjects(proj.id, filteredProjects[filteredIdx - 1].id)
                           }
                           aria-label={`Move ${proj.title} earlier`}
                           title="Move left / earlier"
@@ -537,9 +570,9 @@ export function AccordionFolders({
                         <button
                           type="button"
                           className="admin-mini-btn admin-move-btn"
-                          disabled={idx === filteredProjects.length - 1}
+                          disabled={filteredIdx === filteredProjects.length - 1}
                           onClick={() =>
-                            void handleReorderProjects(proj.id, filteredProjects[idx + 1].id)
+                            void handleReorderProjects(proj.id, filteredProjects[filteredIdx + 1].id)
                           }
                           aria-label={`Move ${proj.title} later`}
                           title="Move right / later"
@@ -567,8 +600,46 @@ export function AccordionFolders({
                       </div>
                     )}
                   </div>
-                ))}
+                  );
+                })}
+                </div>
+
+                {filteredProjects.length > PROJECTS_PER_PAGE && (
+                  <button
+                    type="button"
+                    className="proj-page-arrow next"
+                    disabled={safeProjectPage >= totalProjectPages}
+                    onClick={() => setProjectPage((p) => Math.min(totalProjectPages, p + 1))}
+                    aria-label="Next projects page"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                      <rect x="5" y="2" width="2" height="2" />
+                      <rect x="7" y="4" width="2" height="2" />
+                      <rect x="9" y="6" width="2" height="4" />
+                      <rect x="7" y="10" width="2" height="2" />
+                      <rect x="5" y="12" width="2" height="2" />
+                    </svg>
+                  </button>
+                )}
               </div>
+
+              {filteredProjects.length > PROJECTS_PER_PAGE && (
+                <nav className="proj-pagination" aria-label="Projects pagination">
+                  <div className="proj-page-nums">
+                    {Array.from({ length: totalProjectPages }, (_, i) => i + 1).map((pageNum) => (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        className={`proj-page-num ${safeProjectPage === pageNum ? 'active' : ''}`}
+                        aria-label={`Page ${pageNum}`}
+                        title={`Page ${pageNum}`}
+                        aria-current={safeProjectPage === pageNum ? 'page' : undefined}
+                        onClick={() => setProjectPage(pageNum)}
+                      />
+                    ))}
+                  </div>
+                </nav>
+              )}
             </div>
           </div>
         </div>
