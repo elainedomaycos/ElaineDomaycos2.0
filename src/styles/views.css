@@ -1290,7 +1290,14 @@
 .proj-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 24px;
+}
+
+.proj-card-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .proj-pagination {
@@ -1373,6 +1380,10 @@
 .proj-card {
   position: relative;
   width: 100%;
+  flex: 1;
+  height: 500px;
+  min-height: 500px;
+  max-height: 500px;
   border: 2px solid var(--navy);
   border-radius: 6px;
   background: #ffffff;
@@ -1438,6 +1449,7 @@
   position: relative;
   width: 100%;
   height: 200px;
+  flex: 0 0 200px;
   border-radius: 14px;
   overflow: hidden;
   border: 1.5px solid rgba(17, 18, 24, 0.12);
@@ -1529,13 +1541,13 @@
   color: #464955;
   margin-top: 8px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .proj-card-foot {
-  margin-top: 16px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid rgba(17, 18, 24, 0.1);
   display: flex;
