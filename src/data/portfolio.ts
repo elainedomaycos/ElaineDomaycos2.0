@@ -92,7 +92,7 @@ export const PORTFOLIO_DATA = {
     cvUrl: '/Elaine-Domaycos-CV.pdf',
     portraitImage: '/id%20pic.png',
     aboutBio:
-      'Ma. Kassandra Elaine G. Domaycos is a fourth-year BSIT student at Batangas State University TNEU, Mabini Campus, and a consistent Dean’s Lister. A UI/UX designer and student leader, she is passionate about digital innovation, business analytics, and user-centered technology.',
+      'I’m Ma. Kassandra Elaine G. Domaycos, a fourth-year BSIT student at Batangas State University TNEU - Mabini Campus, and a consistent Dean’s Lister. I enjoy turning ideas into digital solutions that make everyday tasks easier and solve real problems. Through my experience in UI/UX design, web and system development, and business analytics, I’ve worked on projects that combine creativity and technology. Joining hackathons has also given me the opportunity to work with different teams, think on my feet, and develop solutions to real-world challenges. Beyond my technical work, my experience in student leadership has taught me to take initiative, work with others, and turn ideas into action.',
   },
 
   experienceCategories: [
