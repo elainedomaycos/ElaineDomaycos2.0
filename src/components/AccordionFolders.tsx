@@ -198,9 +198,10 @@ export function AccordionFolders({
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormStatus({ type: 'sending', text: 'Sending your message...' });
+    const formData = new FormData(e.currentTarget);
 
     try {
-      const res = await fetch(profile.formEndpoint, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -210,11 +211,19 @@ export function AccordionFolders({
           name: contactName,
           email: contactEmail,
           message: contactMsg,
-          _subject: `Portfolio Inquiry from ${contactName}`,
-          _replyto: contactEmail,
+          website: String(formData.get('website') ?? ''),
         }),
       });
-      if (!res.ok) throw new Error('Submission failed');
+
+      if (!res.ok) {
+        if (res.status === 400) {
+          throw new Error('Please check your name, email, and message, then try again.');
+        }
+        if (res.status === 502) {
+          throw new Error(`The email service rejected the message. You can email ${profile.email} directly.`);
+        }
+        throw new Error(`Could not reach the form server right now. You can email ${profile.email} directly.`);
+      }
 
       setFormStatus({
         type: 'success',
@@ -223,10 +232,13 @@ export function AccordionFolders({
       setContactName('');
       setContactEmail('');
       setContactMsg('');
-    } catch {
+    } catch (error) {
       setFormStatus({
         type: 'error',
-        text: `Could not reach the form server right now. You can email ${profile.email} directly.`,
+        text:
+          error instanceof Error
+            ? error.message
+            : `Could not reach the form server right now. You can email ${profile.email} directly.`,
       });
     }
   };
@@ -1096,6 +1108,12 @@ export function AccordionFolders({
               </div>
 
               <form className="contact-form" onSubmit={handleContactSubmit}>
+                <div className="contact-honeypot" aria-hidden="true">
+                  <label>
+                    Website
+                    <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
                 <label className="contact-label">
                   Name
                   <input
