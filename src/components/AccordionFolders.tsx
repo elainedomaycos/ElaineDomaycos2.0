@@ -12,6 +12,7 @@ import { SkillLogo } from './SkillLogo';
 export type SectionKey = 'about' | 'projects' | 'experience' | 'certificates' | 'contact';
 
 const PROJECTS_PER_PAGE = 4;
+const CERTIFICATES_PER_PAGE = 8;
 
 interface AccordionFoldersProps {
   openKeys: SectionKey[];
@@ -31,6 +32,7 @@ export function AccordionFolders({
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('All');
   const [projectPage, setProjectPage] = useState(1);
+  const [certificatePage, setCertificatePage] = useState(1);
   const [selectedProject, setSelectedProject] = useState<ProjectCardItem | null>(null);
   const draggedProjectIdRef = useRef<string | null>(null);
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
@@ -152,6 +154,12 @@ export function AccordionFolders({
   const paginatedProjects = filteredProjects.slice(
     (safeProjectPage - 1) * PROJECTS_PER_PAGE,
     safeProjectPage * PROJECTS_PER_PAGE
+  );
+  const totalCertificatePages = Math.max(1, Math.ceil(certificates.length / CERTIFICATES_PER_PAGE));
+  const safeCertificatePage = Math.min(certificatePage, totalCertificatePages);
+  const paginatedCertificates = certificates.slice(
+    (safeCertificatePage - 1) * CERTIFICATES_PER_PAGE,
+    safeCertificatePage * CERTIFICATES_PER_PAGE
   );
 
   const handleReorderProjects = async (draggedId: string, targetId: string) => {
@@ -917,8 +925,27 @@ export function AccordionFolders({
                 </div>
               )}
 
-              <div className="cert-grid">
-                {certificates.map((cert) => (
+              <div className="cert-stage">
+                {certificates.length > CERTIFICATES_PER_PAGE && (
+                  <button
+                    type="button"
+                    className="proj-page-arrow prev"
+                    disabled={safeCertificatePage <= 1}
+                    onClick={() => setCertificatePage(Math.max(1, safeCertificatePage - 1))}
+                    aria-label="Previous certificates page"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                      <rect x="9" y="2" width="2" height="2" />
+                      <rect x="7" y="4" width="2" height="2" />
+                      <rect x="5" y="6" width="2" height="4" />
+                      <rect x="7" y="10" width="2" height="2" />
+                      <rect x="9" y="12" width="2" height="2" />
+                    </svg>
+                  </button>
+                )}
+
+                <div className="cert-grid">
+                {paginatedCertificates.map((cert) => (
                   <div key={cert.id}>
                     <button
                       type="button"
@@ -970,7 +997,44 @@ export function AccordionFolders({
                     )}
                   </div>
                 ))}
+                </div>
+
+                {certificates.length > CERTIFICATES_PER_PAGE && (
+                  <button
+                    type="button"
+                    className="proj-page-arrow next"
+                    disabled={safeCertificatePage >= totalCertificatePages}
+                    onClick={() => setCertificatePage(Math.min(totalCertificatePages, safeCertificatePage + 1))}
+                    aria-label="Next certificates page"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                      <rect x="5" y="2" width="2" height="2" />
+                      <rect x="7" y="4" width="2" height="2" />
+                      <rect x="9" y="6" width="2" height="4" />
+                      <rect x="7" y="10" width="2" height="2" />
+                      <rect x="5" y="12" width="2" height="2" />
+                    </svg>
+                  </button>
+                )}
               </div>
+
+              {certificates.length > CERTIFICATES_PER_PAGE && (
+                <nav className="proj-pagination" aria-label="Certificates pagination">
+                  <div className="proj-page-nums">
+                    {Array.from({ length: totalCertificatePages }, (_, index) => index + 1).map((pageNum) => (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        className={`proj-page-num ${safeCertificatePage === pageNum ? 'active' : ''}`}
+                        aria-label={`Page ${pageNum}`}
+                        title={`Page ${pageNum}`}
+                        aria-current={safeCertificatePage === pageNum ? 'page' : undefined}
+                        onClick={() => setCertificatePage(pageNum)}
+                      />
+                    ))}
+                  </div>
+                </nav>
+              )}
             </div>
           </div>
         </div>
