@@ -30,9 +30,12 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
     const t1 = window.setTimeout(() => setPhase((p) => ({ ...p, open: true })), 350);
     const t2 = window.setTimeout(() => setPhase((p) => ({ ...p, flipped: true })), 1150);
     const t3 = window.setTimeout(() => {
-      const h = stageRef.current?.offsetHeight || 360;
-      const scale = Math.max(6, (window.innerHeight / h) * 4);
-      setStageTransform(`translateY(${h * 0.31}px) scale(${scale})`);
+      const stage = stageRef.current;
+      if (stage) {
+        const { width, height } = stage.getBoundingClientRect();
+        const scale = Math.max(window.innerWidth / width, window.innerHeight / height) * 1.06;
+        setStageTransform(`scale(${scale})`);
+      }
       setPhase((p) => ({ ...p, zoom: true }));
     }, 1600);
     const t4 = window.setTimeout(() => {
