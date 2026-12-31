@@ -353,19 +353,6 @@ export function App() {
         </button>
       )}
 
-      <footer className="site-footer">
-        <span>
-          Let’s work together.{' '}
-          <a href={`mailto:${profile.email}`}>Email me</a>
-        </span>
-        <button
-          type="button"
-          className="replay-intro"
-          onClick={() => setShowLoader(true)}
-        >
-          Replay intro
-        </button>
-      </footer>
     </>
   );
 }
